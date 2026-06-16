@@ -1,6 +1,8 @@
 {
   "laws": {
-    "files": []
+    "files": [
+      "portland-17.json"
+    ]
   },
   "rules": {
     "files": []
