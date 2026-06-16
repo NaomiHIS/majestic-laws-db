@@ -1,0 +1,29 @@
+{
+  "_comment": "Заполни URL'ы тредов с форума Majestic RP. Пустые слоты парсер пропустит. Формат файлов: <slug>.json. Slug должен совпадать с ключом.",
+  "laws": {
+    "new york-1": "",
+    "detroit-2": "",
+    "chicago-3": "",
+    "san francisco-4": "",
+    "atlanta-5": "",
+    "san diego-6": "",
+    "los angeles-7": "",
+    "miami-8": "",
+    "las vegas-9": "",
+    "washington-10": "",
+    "dallas-11": "",
+    "boston-12": "",
+    "houston-13": "",
+    "seattle-14": "",
+    "phoenix-15": "",
+    "denver-16": "",
+    "portland-17": "",
+    "orlando-18": "",
+    "memphis-19": ""
+  },
+  "rules": {
+    "general": "",
+    "events": "",
+    "organizations": ""
+  }
+}

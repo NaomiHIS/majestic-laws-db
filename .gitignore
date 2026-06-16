@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# Playwright
+.playwright/
+ms-playwright/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Локальные дампы парсера (опционально — можешь закоммитить если нужна история)
+# chunk_dumps_rules/*.txt
+
+# Логи
+*.log

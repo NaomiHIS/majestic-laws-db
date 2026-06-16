@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Majestic Laws DB</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #0f1115;
+      color: #e8eaed;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 24px;
+      line-height: 1.55;
+    }
+    h1 { color: #ff6b8a; margin-bottom: 8px; }
+    p { color: #b8bcc4; }
+    code {
+      background: #1a1d23;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #6bd4ff;
+    }
+    a { color: #6bd4ff; }
+  </style>
+</head>
+<body>
+  <h1>Majestic Laws Database API</h1>
+  <p>Статическая JSON-база законов и правил Majestic RP, хостится на GitHub Pages.</p>
+  <p>Точки входа:</p>
+  <ul>
+    <li><code>/repo_structure.json</code> — манифест со списком файлов</li>
+    <li><code>/laws/&lt;city-id&gt;.json</code> — УК конкретного сервера</li>
+    <li><code>/rules/&lt;section&gt;.json</code> — общие правила</li>
+    <li><code>/banner.json</code> — текущий баннер/объявление</li>
+  </ul>
+</body>
+</html>
