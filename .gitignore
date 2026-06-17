@@ -10,6 +10,10 @@ env/
 # Playwright
 .playwright/
 ms-playwright/
+.browser_profile/
+
+# Дамп страниц при ошибках
+debug/
 
 # IDE
 .vscode/

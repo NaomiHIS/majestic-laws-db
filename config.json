@@ -1,29 +1,29 @@
 {
-  "_comment": "Заполни URL'ы тредов с форума Majestic RP. Пустые слоты парсер пропустит. Формат файлов: <slug>.json. Slug должен совпадать с ключом.",
+  "_comment": "Каждое значение — URL форумной СЕКЦИИ (/forums/<name>.<id>/) или одиночной ТЕМЫ (/threads/<name>.<id>/). Парсер обходит записи по порядку, для каждого slug собирает все законы в один файл laws/<slug>.json или rules/<slug>.json. Пустые значения пропускаются.",
   "laws": {
-    "new york-1": "",
-    "detroit-2": "",
-    "chicago-3": "",
-    "san francisco-4": "",
-    "atlanta-5": "",
-    "san diego-6": "",
-    "los angeles-7": "",
-    "miami-8": "",
-    "las vegas-9": "",
-    "washington-10": "",
-    "dallas-11": "",
-    "boston-12": "",
-    "houston-13": "",
-    "seattle-14": "",
-    "phoenix-15": "",
-    "denver-16": "",
-    "portland-17": "https://forum.majestic-rp.ru/threads/ugolovnyi-kodeks-shtata-san-andreas.3263639/",
-    "orlando-18": "",
-    "memphis-19": ""
+    "new york-1": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.84/",
+    "detroit-2": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-vlast.350/",
+    "chicago-3": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.255/",
+    "san francisco-4": "https://forum.majestic-rp.ru/forums/odobrennyye-zakonoproyekty.344/",
+    "atlanta-5": "https://forum.majestic-rp.ru/forums/odobrennyye-zakonoproyekty.562/",
+    "san diego-6": "https://forum.majestic-rp.ru/forums/normativno-pravovyye-akty.580/",
+    "los angeles-7": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.693/",
+    "miami-8": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.773/",
+    "las vegas-9": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.820/",
+    "washington-10": "https://forum.majestic-rp.ru/forums/odobrennyye-zakonoproyekty.895/",
+    "dallas-11": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.954/",
+    "boston-12": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1017/",
+    "houston-13": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1104/",
+    "seattle-14": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1163/",
+    "phoenix-15": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1213/",
+    "denver-16": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1276/",
+    "portland-17": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1338/",
+    "orlando-18": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1405/",
+    "memphis-19": "https://forum.majestic-rp.ru/forums/zakonodatel-naya-baza.1471/"
   },
   "rules": {
-    "general": "",
+    "general": "https://forum.majestic-rp.ru/forums/general-server-rules/",
     "events": "",
-    "organizations": ""
+    "organizations": "https://forum.majestic-rp.ru/forums/rules-of-state-organizations/"
   }
 }

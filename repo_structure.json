@@ -1,10 +1,30 @@
 {
   "laws": {
     "files": [
-      "portland-17.json"
+      "atlanta-5.json",
+      "boston-12.json",
+      "chicago-3.json",
+      "dallas-11.json",
+      "denver-16.json",
+      "houston-13.json",
+      "las vegas-9.json",
+      "los angeles-7.json",
+      "memphis-19.json",
+      "miami-8.json",
+      "new york-1.json",
+      "orlando-18.json",
+      "phoenix-15.json",
+      "portland-17.json",
+      "san diego-6.json",
+      "san francisco-4.json",
+      "seattle-14.json",
+      "washington-10.json"
     ]
   },
   "rules": {
-    "files": []
+    "files": [
+      "general.json",
+      "organizations.json"
+    ]
   }
 }
