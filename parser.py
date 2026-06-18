@@ -13,10 +13,14 @@ v3: режим «раздел форума» — даёшь ссылку на ф
     python parser.py <url> --max-pages 3              # ограничить число страниц раздела
     python parser.py --headless                       # без видимого окна
     python parser.py --pause                          # пауза 15с после загрузки (ручная капча)
+    python parser.py --all-laws                       # БЕЗ фильтра — парсит все темы из раздела
+
+По умолчанию парсятся только Уголовный, Административный, Процессуальный,
+Дорожный кодексы (УК / АК / ПК / ДК). Чтобы парсить все темы — `--all-laws`.
 
 Формат config.json: каждое значение — URL форумной СЕКЦИИ (`/forums/<name>.<id>/`)
 или одиночной ТЕМЫ (`/threads/<name>.<id>/`). Парсер сам определит, что это, и
-соберёт все законы в один файл `laws/<slug>.json` или `rules/<slug>.json`.
+соберёт законы в один файл `laws/<slug>.json` или `rules/<slug>.json`.
 """
 
 from __future__ import annotations
@@ -403,8 +407,50 @@ def slug_from_thread_url(url: str) -> str:
     return re.sub(r"[^a-z0-9-]+", "-", url.lower()).strip("-") or "thread"
 
 
+def thread_url_slug_part(url: str) -> str:
+    """Извлекает «именную» часть URL темы: `/threads/<name>.<id>/` → `<name>`."""
+    m = re.search(r"/threads/([^/]+?)\.\d+/?", url)
+    return m.group(1).lower() if m else ""
+
+
 def is_forum_section_url(url: str) -> bool:
     return bool(re.search(r"/forums/[^/]+\.\d+/?", url))
+
+
+# ── Фильтр: парсим только УК, АК, ПК, ДК ──
+DEFAULT_ALLOWED_LAW_PATTERNS = [
+    re.compile(r"^ugolovnyi-kodeks"),                       # УК
+    re.compile(r"^administrativnyi-kodeks"),                # АК
+    re.compile(r"^kodeks-ob-administrativnykh"),            # АК (вариант — КоАП)
+    re.compile(r"^protsessual-nyi-kodeks"),                 # ПК
+    re.compile(r"^ugolovno-protsessual-nyi-kodeks"),        # УПК
+    re.compile(r"^dorozhnyi-kodeks"),                       # ДК
+]
+LAW_EXCLUDE_PATTERNS = [
+    re.compile(r"^prilozheniye"),  # Приложения к УК — не сам УК
+    re.compile(r"^prilozhenie"),
+]
+
+
+def is_allowed_law(thread_url: str, title: str = "") -> bool:
+    """True если тема — это УК/АК/ПК/ДК (по slug'у URL, fallback на заголовок)."""
+    slug_part = thread_url_slug_part(thread_url)
+    for pat in LAW_EXCLUDE_PATTERNS:
+        if pat.search(slug_part):
+            return False
+    for pat in DEFAULT_ALLOWED_LAW_PATTERNS:
+        if pat.search(slug_part):
+            return True
+    # Fallback: смотрим в заголовок темы (на случай нестандартного URL)
+    title_low = title.lower()
+    title_keywords = (
+        "уголовный кодекс", "уголовно-процессуальный кодекс",
+        "административный кодекс", "процессуальный кодекс",
+        "дорожный кодекс", "кодекс об административных правонарушениях",
+    )
+    if any(kw in title_low for kw in title_keywords) and "приложен" not in title_low:
+        return True
+    return False
 
 
 def collect_threads_from_forum(
@@ -586,8 +632,10 @@ def process_url(
     max_pages: int | None,
     manual_pause: bool,
     verbose_diag: bool,
+    filter_codes: bool = True,
 ) -> list[dict[str, Any]]:
     """Парсит URL: если это раздел форума — обходит все темы; если тема — одну.
+    При filter_codes=True (по умолчанию) парсит только УК/АК/ПК/ДК.
     Возвращает список словарей-законов."""
     laws: list[dict[str, Any]] = []
 
@@ -598,7 +646,20 @@ def process_url(
         if not threads:
             print("  ⚠ В разделе не нашлось ни одной темы")
             return laws
-        print(f"  🎯 Тем в разделе: {len(threads)}")
+
+        if filter_codes:
+            kept: list[tuple[str, str, str]] = []
+            skipped = 0
+            for slug, t_url, t_title in threads:
+                if is_allowed_law(t_url, t_title):
+                    kept.append((slug, t_url, t_title))
+                else:
+                    skipped += 1
+            print(f"  🎯 Тем в разделе: {len(threads)} (УК/АК/ПК/ДК: {len(kept)}, пропущено: {skipped})")
+            threads = kept
+        else:
+            print(f"  🎯 Тем в разделе: {len(threads)} (без фильтра)")
+
         for i, (th_slug, th_url, th_title) in enumerate(threads, 1):
             print(f"\n  [{i}/{len(threads)}] {th_slug}")
             if th_title:
@@ -618,8 +679,11 @@ def process_url(
                     pass
         return laws
 
-    # Одиночная тема
+    # Одиночная тема — фильтр применяем только если попросили
     th_slug = slug_from_thread_url(url)
+    if filter_codes and not is_allowed_law(url):
+        print(f"  ⏭ {th_slug}: тема не относится к УК/АК/ПК/ДК — пропускаю (--all-laws чтобы парсить)")
+        return laws
     try:
         data = scrape_one(
             page, url=url, slug=th_slug, kind=item_kind,
@@ -665,6 +729,7 @@ def run(
     kind: str = "laws",
     max_pages: int | None = None,
     server_slug: str | None = None,
+    all_laws: bool = False,
 ) -> None:
     LAWS_DIR.mkdir(exist_ok=True)
     RULES_DIR.mkdir(exist_ok=True)
@@ -695,6 +760,7 @@ def run(
                     page, forum_url,
                     item_kind=item_kind, max_pages=max_pages,
                     manual_pause=manual_pause, verbose_diag=verbose_diag,
+                    filter_codes=not all_laws,
                 )
             finally:
                 try:
@@ -749,6 +815,7 @@ def run(
                         page, url,
                         item_kind=item_kind, max_pages=max_pages,
                         manual_pause=manual_pause, verbose_diag=verbose_diag,
+                        filter_codes=not all_laws,
                     )
                 except Exception as exc:
                     print(f"  💥 Ошибка обработки: {exc}")
@@ -785,6 +852,8 @@ def main() -> None:
                     help="ограничить число страниц раздела при обходе (по умолчанию — все)")
     ap.add_argument("--server", default=None,
                     help="slug сервера (например portland-17) — все законы соберутся в один файл")
+    ap.add_argument("--all-laws", action="store_true",
+                    help="парсить ВСЕ темы из раздела, а не только УК/АК/ПК/ДК")
     args = ap.parse_args()
     run(
         args.args or None,
@@ -794,6 +863,7 @@ def main() -> None:
         kind=args.kind,
         max_pages=args.max_pages,
         server_slug=args.server,
+        all_laws=args.all_laws,
     )
 
 
